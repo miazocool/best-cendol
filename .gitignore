@@ -1,0 +1,6 @@
+static/
+dist/
+node_modules/
+.angular/
+.idea/
+.vscode/

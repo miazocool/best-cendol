@@ -1,0 +1,41 @@
+<mat-sidenav-container class="shell-container" *ngIf="showShell; else bare">
+  <!-- Sidenav -->
+  <mat-sidenav #sidenav class="sidenav" mode="side" opened>
+    <div class="nav-brand">
+      <mat-icon class="brand-icon">account_balance</mat-icon>
+      <span class="brand-name">PayrollPro</span>
+    </div>
+    <mat-divider></mat-divider>
+
+    <mat-nav-list>
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Employee Dashboard</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <!-- Main content -->
+  <mat-sidenav-content>
+    <mat-toolbar color="primary" class="topbar">
+      <button mat-icon-button (click)="sidenav.toggle()" aria-label="Toggle menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="topbar-title">PayrollPro</span>
+      <span class="flex-spacer"></span>
+      <span class="username">{{ currentUser?.username }}</span>
+      <button mat-icon-button (click)="logout()" matTooltip="Sign out">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<!-- Login / unauthenticated view — no shell -->
+<ng-template #bare>
+  <router-outlet></router-outlet>
+</ng-template>

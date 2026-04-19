@@ -1,0 +1,103 @@
+<h2 mat-dialog-title>
+  <mat-icon class="dialog-icon">{{ isEdit ? 'edit' : 'person_add' }}</mat-icon>
+  {{ isEdit ? 'Kemaskini Pekerja' : 'Tambah Pekerja Baharu' }}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" novalidate class="emp-form">
+
+    <!-- Row 1: No. KP & Nama -->
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>No. KP</mat-label>
+        <input matInput formControlName="no_kp" placeholder="880512-14-5678" />
+        <mat-hint>Format: YYMMDD-SS-NNNN</mat-hint>
+        <mat-error *ngIf="form.get('no_kp')?.hasError('required')">Wajib diisi</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nama Penuh</mat-label>
+        <input matInput formControlName="nama" placeholder="Ahmad bin Razali" />
+        <mat-error *ngIf="form.get('nama')?.hasError('required')">Wajib diisi</mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Row 2: Panggilan & Email -->
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Panggilan</mat-label>
+        <input matInput formControlName="panggilan" placeholder="Ahmad" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>E-mel</mat-label>
+        <mat-icon matPrefix>email</mat-icon>
+        <input matInput formControlName="email" type="email" placeholder="ahmad@syarikat.com" />
+        <mat-error *ngIf="form.get('email')?.hasError('required')">Wajib diisi</mat-error>
+        <mat-error *ngIf="form.get('email')?.hasError('email')">E-mel tidak sah</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-divider class="section-divider"></mat-divider>
+    <p class="section-label">Maklumat Gaji</p>
+
+    <!-- Row 3: Gaji & Per Jam -->
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Gaji Pokok (MYR)</mat-label>
+        <span matTextPrefix>RM&nbsp;</span>
+        <input matInput type="number" formControlName="gaji" min="0" step="0.01" />
+        <mat-hint>Gaji asas bulanan</mat-hint>
+        <mat-error *ngIf="form.get('gaji')?.hasError('required')">Wajib diisi</mat-error>
+        <mat-error *ngIf="form.get('gaji')?.hasError('min')">Mesti ≥ 0</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Kadar Per Jam (MYR)</mat-label>
+        <span matTextPrefix>RM&nbsp;</span>
+        <input matInput type="number" formControlName="per_jam" min="0" step="0.01" />
+        <mat-hint>Kadar upah sejam</mat-hint>
+        <mat-error *ngIf="form.get('per_jam')?.hasError('min')">Mesti ≥ 0</mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Row 4: Total Jam -->
+    <div class="form-row single">
+      <mat-form-field appearance="outline">
+        <mat-label>Total Jam Bekerja</mat-label>
+        <mat-icon matPrefix>schedule</mat-icon>
+        <input matInput type="number" formControlName="total_jam" min="0" step="0.5" />
+        <mat-hint>Jam bekerja untuk tempoh ini — menentukan GAJI BANK IN</mat-hint>
+        <mat-error *ngIf="form.get('total_jam')?.hasError('min')">Mesti ≥ 0</mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Computed preview -->
+    <div class="preview-box" *ngIf="form.valid">
+      <p class="preview-title">Pratonton kiraan</p>
+      <div class="preview-grid">
+        <span>EPF Pekerja (11%)</span>
+        <span>RM {{ (form.get('gaji')?.value * 0.11) | number:'1.2-2' }}</span>
+        <span>Gaji Total Jam</span>
+        <span>RM {{ (form.get('per_jam')?.value * form.get('total_jam')?.value) | number:'1.2-2' }}</span>
+        <span>Gaji Bank In</span>
+        <strong>RM {{ ((form.get('per_jam')?.value * form.get('total_jam')?.value) -
+                       (form.get('per_jam')?.value * form.get('total_jam')?.value * 0.11)) | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Batal</button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSubmit()"
+    [disabled]="isLoading || form.invalid"
+  >
+    <mat-spinner *ngIf="isLoading" diameter="18"></mat-spinner>
+    <span *ngIf="!isLoading">{{ isEdit ? 'Simpan' : 'Tambah' }}</span>
+  </button>
+</mat-dialog-actions>

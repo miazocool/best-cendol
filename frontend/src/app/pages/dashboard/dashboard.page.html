@@ -1,0 +1,191 @@
+<div class="dashboard-wrap">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Senarai Pekerja</h2>
+      <p class="page-subtitle">Tempoh: {{ currentPeriod }}</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button color="primary" (click)="openAddDialog()">
+        <mat-icon>person_add</mat-icon>
+        Tambah Pekerja
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="sendAllPayslips()"
+        [disabled]="isSendingAll"
+        matTooltip="Hantar slip gaji kepada semua pekerja aktif"
+      >
+        <mat-spinner *ngIf="isSendingAll" diameter="18" class="btn-spinner"></mat-spinner>
+        <mat-icon *ngIf="!isSendingAll">send</mat-icon>
+        {{ isSendingAll ? 'Menghantar…' : 'Hantar Semua Slip Gaji' }}
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="table-card">
+    <mat-card-content>
+
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Cari pekerja</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Nama, No. KP, panggilan…" />
+      </mat-form-field>
+
+      <mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="dataSource" matSort class="emp-table">
+
+          <!-- NO. KP -->
+          <ng-container matColumnDef="no_kp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>NO. KP</th>
+            <td mat-cell *matCellDef="let e"><span class="chip-id">{{ e.no_kp }}</span></td>
+          </ng-container>
+
+          <!-- NAMA -->
+          <ng-container matColumnDef="nama">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>NAMA</th>
+            <td mat-cell *matCellDef="let e">
+              <span class="emp-name">
+                <mat-icon class="avatar-icon">account_circle</mat-icon>{{ e.nama }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- PANGGILAN -->
+          <ng-container matColumnDef="panggilan">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>PANGGILAN</th>
+            <td mat-cell *matCellDef="let e">{{ e.panggilan || '—' }}</td>
+          </ng-container>
+
+          <!-- GAJI -->
+          <ng-container matColumnDef="gaji">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>GAJI</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ rm(e.gaji) }}</td>
+          </ng-container>
+
+          <!-- PER JAM -->
+          <ng-container matColumnDef="per_jam">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>PER JAM</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ rm(e.per_jam) }}</td>
+          </ng-container>
+
+          <!-- EPF PEKERJA -->
+          <ng-container matColumnDef="epf_pekerja">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>EPF PEKERJA</th>
+            <td mat-cell *matCellDef="let e" class="num negative">{{ rm(e.epf_pekerja) }}</td>
+          </ng-container>
+
+          <!-- EPF MAJIKAN -->
+          <ng-container matColumnDef="epf_majikan">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>EPF MAJIKAN</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ rm(e.epf_majikan) }}</td>
+          </ng-container>
+
+          <!-- TOTAL EPF -->
+          <ng-container matColumnDef="total_epf">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>TOTAL EPF</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ rm(e.total_epf) }}</td>
+          </ng-container>
+
+          <!-- GAJI - EPF PEKERJA -->
+          <ng-container matColumnDef="gaji_tolak_epf_pekerja">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>GAJI − EPF PEKERJA</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ rm(e.gaji_tolak_epf_pekerja) }}</td>
+          </ng-container>
+
+          <!-- TOTAL JAM -->
+          <ng-container matColumnDef="total_jam">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>TOTAL JAM</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ e.total_jam | number:'1.1-1' }} j</td>
+          </ng-container>
+
+          <!-- GAJI TOTAL JAM -->
+          <ng-container matColumnDef="gaji_total_jam">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>GAJI TOTAL JAM</th>
+            <td mat-cell *matCellDef="let e" class="num positive">{{ rm(e.gaji_total_jam) }}</td>
+          </ng-container>
+
+          <!-- EPF PEKERJA SEBENAR -->
+          <ng-container matColumnDef="epf_pekerja_sebenar">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>EPF PEKERJA SEBENAR</th>
+            <td mat-cell *matCellDef="let e" class="num negative">{{ rm(e.epf_pekerja_sebenar) }}</td>
+          </ng-container>
+
+          <!-- EPF MAJIKAN SEBENAR -->
+          <ng-container matColumnDef="epf_majikan_sebenar">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>EPF MAJIKAN SEBENAR</th>
+            <td mat-cell *matCellDef="let e" class="num">{{ rm(e.epf_majikan_sebenar) }}</td>
+          </ng-container>
+
+          <!-- BEZA EPF PEKERJA -->
+          <ng-container matColumnDef="beza_epf_pekerja">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>BEZA EPF PEKERJA</th>
+            <td mat-cell *matCellDef="let e" [class.positive]="e.beza_epf_pekerja > 0"
+                [class.negative]="e.beza_epf_pekerja < 0" class="num">
+              {{ rm(e.beza_epf_pekerja) }}
+            </td>
+          </ng-container>
+
+          <!-- BEZA EPF MAJIKAN -->
+          <ng-container matColumnDef="beza_epf_majikan">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>BEZA EPF MAJIKAN</th>
+            <td mat-cell *matCellDef="let e" [class.positive]="e.beza_epf_majikan > 0"
+                [class.negative]="e.beza_epf_majikan < 0" class="num">
+              {{ rm(e.beza_epf_majikan) }}
+            </td>
+          </ng-container>
+
+          <!-- BEZA TOTAL EPF -->
+          <ng-container matColumnDef="beza_total_epf">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>BEZA TOTAL EPF</th>
+            <td mat-cell *matCellDef="let e" [class.positive]="e.beza_total_epf > 0"
+                [class.negative]="e.beza_total_epf < 0" class="num">
+              {{ rm(e.beza_total_epf) }}
+            </td>
+          </ng-container>
+
+          <!-- GAJI BANK IN -->
+          <ng-container matColumnDef="gaji_bank_in">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>GAJI BANK IN</th>
+            <td mat-cell *matCellDef="let e" class="num bank-in">{{ rm(e.gaji_bank_in) }}</td>
+          </ng-container>
+
+          <!-- ACTIONS -->
+          <ng-container matColumnDef="actions" stickyEnd>
+            <th mat-header-cell *matHeaderCellDef class="actions-header">TINDAKAN</th>
+            <td mat-cell *matCellDef="let e" class="actions-cell">
+              <button mat-icon-button color="primary" (click)="openEditDialog(e)" matTooltip="Edit">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="downloadPayslip(e)"
+                      [disabled]="downloadingIds.has(e.id)" matTooltip="Muat turun PDF">
+                <mat-spinner *ngIf="downloadingIds.has(e.id)" diameter="20"></mat-spinner>
+                <mat-icon *ngIf="!downloadingIds.has(e.id)" class="pdf-icon">picture_as_pdf</mat-icon>
+              </button>
+              <button mat-icon-button color="accent" (click)="sendPayslip(e)"
+                      [disabled]="sendingIds.has(e.id)" matTooltip="Hantar e-mel">
+                <mat-spinner *ngIf="sendingIds.has(e.id)" diameter="20"></mat-spinner>
+                <mat-icon *ngIf="!sendingIds.has(e.id)">email</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns;" class="emp-row"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data" [attr.colspan]="columns.length">
+              Tiada pekerja dijumpai.
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>

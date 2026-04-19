@@ -1,0 +1,85 @@
+.shell-container {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 256px;
+  background: #1a237e;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px;
+
+    .brand-icon {
+      font-size: 30px;
+      width: 30px;
+      height: 30px;
+      color: #90caf9;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  mat-nav-list {
+    padding-top: 8px;
+
+    a[mat-list-item] {
+      color: rgba(255, 255, 255, 0.8);
+      border-radius: 0 24px 24px 0;
+      margin-right: 12px;
+      margin-bottom: 2px;
+
+      mat-icon {
+        color: #90caf9;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+
+      &.nav-active {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  .flex-spacer {
+    flex: 1;
+  }
+
+  .username {
+    font-size: 14px;
+    margin-right: 8px;
+    opacity: 0.9;
+  }
+}
+
+.page-content {
+  padding: 28px;
+  overflow-y: auto;
+}
